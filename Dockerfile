@@ -68,8 +68,11 @@ RUN add-apt-repository ppa:deadsnakes/ppa -y \
 RUN update-alternatives --install /usr/bin/python python /usr/bin/python${VERSION} 1 \
     && update-alternatives --install /usr/bin/python3 python3 /usr/bin/python${VERSION} 1
 
-# Install common Python dev tools (optional, based on EXTRAS)
-RUN pip3 install --no-cache-dir --break-system-packages \
+# Remove EXTERNALLY-MANAGED marker to allow pip installs (safe for disposable containers)
+RUN rm -f /usr/lib/python${VERSION}/EXTERNALLY-MANAGED
+
+# Install common Python dev tools
+RUN pip3 install --no-cache-dir \
     black \
     ruff \
     pytest \
@@ -118,6 +121,9 @@ FROM ${LANG}-env AS final
 # Switch to non-root user
 USER dev
 WORKDIR /home/dev
+
+# Add user's local bin to PATH for pip-installed tools
+ENV PATH="/home/dev/.local/bin:${PATH}"
 
 # Install LazyVim
 RUN git clone https://github.com/LazyVim/starter ~/.config/nvim \
