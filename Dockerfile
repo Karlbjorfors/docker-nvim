@@ -125,6 +125,10 @@ WORKDIR /home/dev
 # Add user's local bin to PATH for pip-installed tools
 ENV PATH="/home/dev/.local/bin:${PATH}"
 
+# Set default editor for git and other tools
+ENV EDITOR=nvim
+ENV VISUAL=nvim
+
 # Install LazyVim
 RUN git clone https://github.com/LazyVim/starter ~/.config/nvim \
     && rm -rf ~/.config/nvim/.git
